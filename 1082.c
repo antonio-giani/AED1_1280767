@@ -4,54 +4,62 @@ Nome        : Antonio Callegher Gandini Giani
 Linguagem   : C
 Problema    : https://judge.beecrowd.com/pt/problems/view/1082
 Data        : 21/11/2026
-Objetivo    : encontrar os componentes conexos de cada grafo com busca em profundidade e imprimir os vértices de cada componente em ordem crescente.
+Objetivo    : encontrar os componentes conexos de cada grafo e imprimir os vértices de cada componente em ordem crescente.
 Dificuldade : Entender grafos
-Uso de IA   : Me ajudou a entender e resolver o problema usando grafos
+Uso de IA   : Me ajudou a entender e resolver o problema usando grafos; reescrita do código
 -------------------------------------------------------------------------- */
 
 #include <stdio.h>
-#include <string.h>
 
-int adj[26][26], comp[26], v;
+/* componentes conexos com união-busca (disjoint set):
+   cada vértice aponta para um "pai"; vértices com o mesmo
+   representante estão no mesmo componente */
+int pai[26];
 
-void dfs(int u, int id) {
-    comp[u] = id;
-    for (int w = 0; w < v; w++)
-        if (adj[u][w] && comp[w] == -1)
-            dfs(w, id);
+int raiz(int x) {
+    while (pai[x] != x) {
+        pai[x] = pai[pai[x]];   /* encurta o caminho */
+        x = pai[x];
+    }
+    return x;
+}
+
+void une(int a, int b) {
+    int ra = raiz(a), rb = raiz(b);
+    if (ra == rb) return;
+    /* o menor índice vira representante */
+    if (ra < rb) pai[rb] = ra;
+    else pai[ra] = rb;
 }
 
 int main(void) {
-    int n;
-    scanf("%d", &n);
+    int testes;
+    scanf("%d", &testes);
 
-    for (int caso = 1; caso <= n; caso++) {
-        int e;
-        scanf("%d %d", &v, &e);
+    for (int t = 1; t <= testes; t++) {
+        int nv, na;
+        scanf("%d %d", &nv, &na);
 
-        memset(adj, 0, sizeof adj);
-        memset(comp, -1, sizeof comp);
+        for (int i = 0; i < nv; i++) pai[i] = i;
 
-        for (int i = 0; i < e; i++) {
-            char a, b;
-            scanf(" %c %c", &a, &b);
-            adj[a - 'a'][b - 'a'] = 1;
-            adj[b - 'a'][a - 'a'] = 1;     /* grafo não direcionado */
+        while (na--) {
+            char x, y;
+            scanf(" %c %c", &x, &y);
+            une(x - 'a', y - 'a');
         }
 
-        int total = 0;
-        for (int u = 0; u < v; u++)
-            if (comp[u] == -1)
-                dfs(u, total++);
-
-        printf("Case #%d:\n", caso);
-        for (int id = 0; id < total; id++) {
-            for (int u = 0; u < v; u++)
-                if (comp[u] == id)
-                    printf("%c,", u + 'a');
-            printf("\n");
+        printf("Case #%d:\n", t);
+        int qtd = 0;
+        /* como o representante é o menor vértice, os componentes
+           saem na ordem certa e os vértices já em ordem crescente */
+        for (int r = 0; r < nv; r++) {
+            if (raiz(r) != r) continue;
+            for (int i = r; i < nv; i++)
+                if (raiz(i) == r) printf("%c,", 'a' + i);
+            putchar('\n');
+            qtd++;
         }
-        printf("%d connected components\n\n", total);
+        printf("%d connected components\n\n", qtd);
     }
 
     return 0;

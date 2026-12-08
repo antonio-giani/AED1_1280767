@@ -5,26 +5,37 @@ Linguagem   : C
 Problema    : https://judge.beecrowd.com/pt/problems/view/1172
 Data        : 26/11/2026
 Objetivo    : O código lê 10 inteiros, troca os nulos e negativos por 1 e imprime o vetor, acessando os elementos só por aritmética de ponteiros.
-Uso de IA   : 
+Dificuldade : 
+Uso de IA   : Reescrita do código
 -------------------------------------------------------------------------- */
-
 
 #include <stdio.h>
 #include <stdlib.h>
 
-int main(void) {
-    int *x = malloc(10 * sizeof(int));
-    int *p;
+#define TAM 10
 
-    for (p = x; p < x + 10; p++) {
-        scanf("%d", p);
-        if (*p <= 0)
-            *p = 1;
+void corrige(int *vet, int n) {
+    int k = 0;
+    while (k < n) {
+        if (*(vet + k) < 1) *(vet + k) = 1;
+        k++;
     }
+}
 
-    for (p = x; p < x + 10; p++)
-        printf("X[%d] = %d\n", (int)(p - x), *p);
+int main(void) {
+    int *vet = malloc(TAM * sizeof(int));
+    int k;
 
-    free(x);
+    if (!vet) return 1;
+
+    for (k = 0; k < TAM; k++)
+        scanf("%d", vet + k);
+
+    corrige(vet, TAM);
+
+    for (k = 0; k < TAM; k++)
+        printf("X[%d] = %d\n", k, *(vet + k));
+
+    free(vet);
     return 0;
 }
